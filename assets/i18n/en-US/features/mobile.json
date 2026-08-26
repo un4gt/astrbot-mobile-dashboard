@@ -470,7 +470,8 @@
     "close": "Close",
     "confirm": "Confirm",
     "clear": "Clear",
-    "remove": "Remove"
+    "remove": "Remove",
+    "detail": "Details"
   },
   "diagnostic": {
     "title": "Diagnostic",

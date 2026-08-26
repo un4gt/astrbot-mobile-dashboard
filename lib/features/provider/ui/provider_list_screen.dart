@@ -126,9 +126,47 @@ class _ProviderListScreenState extends ConsumerState<ProviderListScreen>
 
   void _snack(String msg, {bool error = false}) {
     if (!mounted) return;
+    // Provider test failures carry the raw server error (full HTTP bodies,
+    // stack fragments) which can fill the whole screen in a SnackBar.
+    // Show a clamped preview; the full text goes into a scrollable dialog.
+    const maxChars = 200;
+    final overflow = msg.length > maxChars;
+    final preview = overflow
+        ? '${msg.substring(0, maxChars).replaceAll(RegExp(r'\s+'), ' ')}…'
+        : msg;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg),
+      content: Text(
+        preview,
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
+      ),
       backgroundColor: error ? Theme.of(context).colorScheme.error : null,
+      action: overflow
+          ? SnackBarAction(
+              label: context.trM('common.detail'),
+              onPressed: () {
+                if (!mounted) return;
+                showDialog<void>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: Text(context.trM('providers.testAvailability')),
+                    content: SizedBox(
+                      width: double.maxFinite,
+                      child: SingleChildScrollView(
+                        child: SelectableText(msg),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: Text(context.trM('common.close')),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            )
+          : null,
     ));
   }
 
