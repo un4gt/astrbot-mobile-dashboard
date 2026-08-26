@@ -375,6 +375,9 @@ class _OptionsField extends StatelessWidget {
     return DropdownButtonFormField<dynamic>(
       initialValue: options.contains(value) ? value : null,
       isExpanded: true,
+      // Cap the popup height so long option lists (or enlarged text scales)
+      // scroll inside the menu instead of spilling past the screen edge.
+      menuMaxHeight: MediaQuery.of(context).size.height * 0.45,
       decoration: const InputDecoration(
         isDense: true,
         border: OutlineInputBorder(),
