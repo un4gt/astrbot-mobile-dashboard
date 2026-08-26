@@ -65,23 +65,41 @@ class _WallpaperLayerState extends ConsumerState<WallpaperLayer>
             child: _buildWallpaper(context, wallpaper),
           ),
         ),
-        // Each tab screen has its own Scaffold; their default opaque
-        // surface color would cover the wallpaper. Overriding the theme's
-        // scaffoldBackgroundColor to ONE translucent scrim (the layer lives
-        // inside the shell's body, so the shell's own scaffold paints behind
-        // the wallpaper, never on top) keeps text readable while letting the
-        // image show through every tab.
+        // ONE fixed scrim between the wallpaper and the content. Nested
+        // screens (each tab AND every route pushed inside a branch) own a
+        // Scaffold; making them all transparent via the theme override
+        // means stacking pages never stack scrims -- the wallpaper keeps a
+        // constant intensity no matter how deep the navigation goes.
+        Positioned.fill(
+          child: ColoredBox(
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.80),
+          ),
+        ),
         Positioned.fill(
           child: Theme(
-            data: Theme.of(context).copyWith(
-              scaffoldBackgroundColor:
-                  Theme.of(context).colorScheme.surface.withValues(alpha: 0.80),
-            ),
+            data: _scrimTheme(context),
             child: widget.child,
           ),
         ),
       ],
     );
+  }
+
+  /// Transparent scaffold background for everything inside the layer.
+  /// Memoized: rebuilding this layer on every navigation must not mint a new
+  /// ThemeData (a fresh instance would rebuild the entire content subtree).
+  ThemeData? _cachedScrimTheme;
+  ThemeData? _cachedBaseTheme;
+
+  ThemeData _scrimTheme(BuildContext context) {
+    final base = Theme.of(context);
+    if (_cachedScrimTheme == null || !identical(base, _cachedBaseTheme)) {
+      _cachedBaseTheme = base;
+      _cachedScrimTheme = base.copyWith(
+        scaffoldBackgroundColor: Colors.transparent,
+      );
+    }
+    return _cachedScrimTheme!;
   }
 
   Widget _buildWallpaper(BuildContext context, WallpaperState w) {
