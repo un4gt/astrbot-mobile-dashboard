@@ -210,9 +210,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ListTile(
             leading: const Icon(Icons.brightness_6_outlined),
             title: Text(context.trM('settings.theme')),
-            trailing: DropdownButton<ThemeMode>(
+            trailing: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 160),
+              child: DropdownButton<ThemeMode>(
               value: themeMode,
               underline: const SizedBox(),
+              isExpanded: true,
+              menuMaxHeight: MediaQuery.of(context).size.height * 0.45,
               onChanged: (m) {
                 if (m != null) {
                   ref.read(themeModeProvider.notifier).set(m);
@@ -230,13 +234,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     child: Text(context.trM('settings.themeDark'))),
               ],
             ),
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.translate),
             title: Text(context.trM('settings.language')),
-            trailing: DropdownButton<String?>(
+            trailing: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 160),
+              child: DropdownButton<String?>(
               value: locale?.toLanguageTag(),
               underline: const SizedBox(),
+              isExpanded: true,
+              menuMaxHeight: MediaQuery.of(context).size.height * 0.45,
               onChanged: (tag) {
                 Locale? next;
                 if (tag == 'zh-CN') next = const Locale('zh', 'CN');
@@ -250,6 +259,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const DropdownMenuItem(value: 'zh-CN', child: Text('简体中文')),
                 const DropdownMenuItem(value: 'en-US', child: Text('English')),
               ],
+            ),
             ),
           ),
           const Divider(),
