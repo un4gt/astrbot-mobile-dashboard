@@ -51,16 +51,6 @@ class ProviderSelectorField extends ConsumerWidget {
     return parts.length > 1 ? parts.skip(1).join(':') : '';
   }
 
-  String get _buttonText {
-    final name = special.split(':').first;
-    switch (name) {
-      case 'provider_pool':
-        return 'Choose pool';
-      default:
-        return 'Choose provider';
-    }
-  }
-
   bool _matchesSubtype(Map<String, dynamic> p) {
     if (_subtype.isEmpty) return true;
     final s = _subtype.toLowerCase();
@@ -95,8 +85,9 @@ class ProviderSelectorField extends ConsumerWidget {
       title: context.trM('common.chooseProvider'),
       entries: entries,
       currentValue: value?.toString() ?? '',
-      emptyHint:
-          'No providers configured for ${_capability.replaceAll("_", " ")}.',
+      emptyHint: context.trM('common.noProvidersForCap', params: {
+        'cap': _capability.replaceAll('_', ' '),
+      }),
     );
     if (result != null) onChanged(result);
   }
@@ -115,13 +106,15 @@ class ProviderSelectorField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SpecialFieldTrigger(
-      buttonText: _buttonText,
+      buttonText: context.trM(special.split(':').first == 'provider_pool'
+          ? 'common.choosePool'
+          : 'common.chooseProvider'),
       onPressed: () => _open(context, ref),
       previewBuilder: (ctx) {
         final v = value?.toString() ?? '';
         if (v.isEmpty) {
           return Text(
-            '(none selected)',
+            ctx.trM('common.noneSelected'),
             style: TextStyle(color: Theme.of(ctx).colorScheme.outline),
           );
         }

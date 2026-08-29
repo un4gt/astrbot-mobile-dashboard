@@ -107,8 +107,11 @@ class PluginSetSelectorField extends ConsumerWidget {
                           title: Text(context.trM('common.customSelection')),
                           subtitle: Text(
                             activeUserPlugins.isEmpty
-                                ? 'No activated user plugins'
-                                : '${selected.length} of ${activeUserPlugins.length} chosen',
+                                ? context.trM('common.noActiveUserPlugins')
+                                : context.trM('common.ofTotalChosen', params: {
+                                    'chosen': '${selected.length}',
+                                    'total': '${activeUserPlugins.length}',
+                                  }),
                           ),
                         ),
                       ],
@@ -191,7 +194,7 @@ class PluginSetSelectorField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(installedPluginsProvider); // trigger fetch
     return SpecialFieldTrigger(
-      buttonText: 'Edit set',
+      buttonText: context.trM('common.editSet'),
       onPressed: () => _open(context, ref),
       previewBuilder: (ctx) {
         final list = _list;
@@ -201,7 +204,7 @@ class PluginSetSelectorField extends ConsumerWidget {
             return Text(context.trM('common.allPlugins'));
           case _PluginMode.none:
             return Text(
-              '(none selected)',
+              ctx.trM('common.noneSelected'),
               style: TextStyle(color: Theme.of(ctx).colorScheme.outline),
             );
           case _PluginMode.custom:

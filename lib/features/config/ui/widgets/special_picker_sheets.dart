@@ -33,8 +33,8 @@ Future<String?> showSinglePickerSheet({
   required List<PickerEntry> entries,
   required String? currentValue,
   bool allowClear = true,
-  String clearLabel = 'Clear selection',
-  String emptyHint = 'Nothing to choose from.',
+  String? clearLabel,
+  String? emptyHint,
 }) {
   return showModalBottomSheet<String?>(
     context: context,
@@ -59,7 +59,7 @@ Future<List<String>?> showMultiPickerSheet({
   required String title,
   required List<PickerEntry> entries,
   required List<String> currentValues,
-  String emptyHint = 'Nothing to choose from.',
+  String? emptyHint,
 }) {
   return showModalBottomSheet<List<String>?>(
     context: context,
@@ -83,8 +83,8 @@ class _PickerSheet extends StatefulWidget {
     this.initialSingle = '',
     this.initialMulti = const [],
     this.allowClear = true,
-    this.clearLabel = 'Clear selection',
-    this.emptyHint = 'Nothing to choose from.',
+    this.clearLabel,
+    this.emptyHint,
   });
 
   final String title;
@@ -93,8 +93,8 @@ class _PickerSheet extends StatefulWidget {
   final String initialSingle;
   final List<String> initialMulti;
   final bool allowClear;
-  final String clearLabel;
-  final String emptyHint;
+  final String? clearLabel;
+  final String? emptyHint;
 
   @override
   State<_PickerSheet> createState() => _PickerSheetState();
@@ -154,7 +154,9 @@ class _PickerSheetState extends State<_PickerSheet> {
                   ),
                   if (widget.multi)
                     Text(
-                      '${_multi.length} selected',
+                      context.trM('common.nSelected', params: {
+                        'n': '${_multi.length}',
+                      }),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -243,9 +245,11 @@ class _PickerSheetState extends State<_PickerSheet> {
               color: Theme.of(context).colorScheme.outline,
             ),
             const SizedBox(height: 8),
-            Text(widget.emptyHint,
-                style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            Text(
+              widget.emptyHint ?? context.trM('common.nothingToChoose'),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
           ],
         ),
       ),
@@ -321,8 +325,11 @@ class _PickerSheetState extends State<_PickerSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      isClear ? widget.clearLabel : e.title,
+                        Text(
+                          isClear
+                              ? (widget.clearLabel ??
+                                  context.trM('common.clearSelection'))
+                              : e.title,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w500,
                           ),
@@ -363,6 +370,11 @@ class _PickerSheetState extends State<_PickerSheet> {
 /// Reusable trigger row for `_special` fields. Shows a preview of the current
 /// value and a "Change"/"Edit" tonal button. The preview is rendered by the
 /// supplied [previewBuilder] so each selector can show chips, plain text, etc.
+///
+/// The whole row is tappable (not just the button), and the button's text
+/// scale is clamped: with long labels and large system fonts the button used
+/// to overflow the row and get clipped off-screen, leaving an input-looking
+/// box with no way to open the picker.
 class SpecialFieldTrigger extends StatelessWidget {
   const SpecialFieldTrigger({
     super.key,
@@ -380,29 +392,46 @@ class SpecialFieldTrigger extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         border: Border.all(
           color: Theme.of(context).colorScheme.outlineVariant,
         ),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
-        children: [
-          Expanded(child: Builder(builder: previewBuilder)),
-          const SizedBox(width: 8),
-          FilledButton.tonalIcon(
-            onPressed: busy ? null : onPressed,
-            icon: busy
-                ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.tune, size: 16),
-            label: Text(buttonText),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: busy ? null : onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                Expanded(child: Builder(builder: previewBuilder)),
+                const SizedBox(width: 8),
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.25,
+                  child: FilledButton.tonalIcon(
+                    onPressed: busy ? null : onPressed,
+                    icon: busy
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.tune, size: 16),
+                    label: Text(
+                      buttonText,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }

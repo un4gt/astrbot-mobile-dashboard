@@ -46,7 +46,7 @@ class KbSelectorField extends ConsumerWidget {
       title: context.trM('common.chooseKbs'),
       entries: entries,
       currentValues: _selected,
-      emptyHint: 'No knowledge bases yet.',
+      emptyHint: context.trM('common.noKbs'),
     );
     if (result != null) onChanged(result);
   }
@@ -55,13 +55,13 @@ class KbSelectorField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(kbListProvider); // trigger fetch
     return SpecialFieldTrigger(
-      buttonText: 'Choose KBs',
+      buttonText: context.trM('common.chooseKbs'),
       onPressed: () => _open(context, ref),
       previewBuilder: (ctx) {
         final selected = _selected;
         if (selected.isEmpty) {
           return Text(
-            '(none selected)',
+            ctx.trM('common.noneSelected'),
             style: TextStyle(color: Theme.of(ctx).colorScheme.outline),
           );
         }

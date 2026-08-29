@@ -24,16 +24,15 @@ class PersonaSelectorField extends ConsumerWidget {
   final dynamic value;
   final ValueChanged<dynamic> onChanged;
 
-  String get _buttonText =>
-      special == 'persona_pool' ? 'Choose pool' : 'Choose persona';
-
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final personas = ref.read(personasProvider).valueOrNull ?? const <Persona>[];
     final entries = [
       for (final p in personas)
         PickerEntry(
           id: p.id,
-          title: p.id == 'default' ? 'Default persona' : p.id,
+          title: p.id == 'default'
+              ? context.trM('common.defaultPersona')
+              : p.id,
           subtitle: p.systemPrompt.isEmpty
               ? null
               : p.systemPrompt.length > 100
@@ -47,7 +46,7 @@ class PersonaSelectorField extends ConsumerWidget {
       title: context.trM('common.choosePersona'),
       entries: entries,
       currentValue: value?.toString() ?? '',
-      emptyHint: 'No personas yet. Create one from More -> Persona.',
+      emptyHint: context.trM('common.noPersonas'),
     );
     if (result != null) onChanged(result);
   }
@@ -57,18 +56,19 @@ class PersonaSelectorField extends ConsumerWidget {
     // Trigger a fetch in the background so the picker has data on first open.
     ref.watch(personasProvider);
     return SpecialFieldTrigger(
-      buttonText: _buttonText,
+      buttonText: context
+          .trM(special == 'persona_pool' ? 'common.choosePool' : 'common.choosePersona'),
       onPressed: () => _open(context, ref),
       previewBuilder: (ctx) {
         final v = value?.toString() ?? '';
         if (v.isEmpty) {
           return Text(
-            '(none selected)',
+            ctx.trM('common.noneSelected'),
             style: TextStyle(color: Theme.of(ctx).colorScheme.outline),
           );
         }
         return Text(
-          v == 'default' ? 'Default persona' : v,
+          v == 'default' ? ctx.trM('common.defaultPersona') : v,
           style: const TextStyle(fontFamily: 'monospace'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
