@@ -21,7 +21,8 @@
     "submit": "Sign in",
     "changeServer": "Change server URL",
     "required": "Required",
-    "localDebug": "Enter local debug mode"
+    "localDebug": "Enter local debug mode",
+    "sessionExpired": "Session expired, please sign in again"
   },
   "changePassword": {
     "title": "Change password",

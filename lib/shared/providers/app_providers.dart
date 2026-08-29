@@ -184,6 +184,20 @@ class TokenNotifier extends AsyncNotifier<String?> {
 final tokenProvider =
     AsyncNotifierProvider<TokenNotifier, String?>(TokenNotifier.new);
 
+/// Set by the API layer when a request outside /api/auth/login answers 401,
+/// i.e. the saved token expired server-side and was cleared. LoginScreen
+/// consumes it to explain why the user was bounced out of the app.
+class SessionExpiredNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void mark() => state = true;
+  void consume() => state = false;
+}
+
+final sessionExpiredProvider =
+    NotifierProvider<SessionExpiredNotifier, bool>(SessionExpiredNotifier.new);
+
 /// Synchronous "currently authenticated?" accessor for the router redirect.
 /// While the AsyncNotifier is loading we treat it as "no token" -- the router
 /// will re-evaluate once the future settles.

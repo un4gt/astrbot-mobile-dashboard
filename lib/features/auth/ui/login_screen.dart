@@ -24,6 +24,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscure = true;
   bool _busy = false;
   String? _error;
+  bool _expired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Returning users (e.g. bounced back by an expired session) only need to
+    // retype the password.
+    final savedUser = ref.read(activeUsernameProvider);
+    if (savedUser != null && savedUser.isNotEmpty) {
+      _userCtrl.text = savedUser;
+    }
+    if (ref.read(sessionExpiredProvider)) {
+      ref.read(sessionExpiredProvider.notifier).consume();
+      _expired = true;
+    }
+    // A background request can still 401 while this screen is already up.
+    ref.listenManual(sessionExpiredProvider, (prev, next) {
+      if (next) {
+        ref.read(sessionExpiredProvider.notifier).consume();
+        setState(() => _expired = true);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -37,6 +60,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _expired = false;
     });
     try {
       final res = await ref.read(authServiceProvider).login(
@@ -135,22 +159,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           : null,
                       onFieldSubmitted: (_) => _submit(),
                     ),
+                    if (_expired) ...[
+                      const SizedBox(height: 12),
+                      _alertBox(
+                        context.trM('login.sessionExpired'),
+                        icon: Icons.info_outline,
+                      ),
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: cs.error.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.error_outline, color: cs.error),
-                            const SizedBox(width: 8),
-                            Expanded(child: Text(_error!)),
-                          ],
-                        ),
-                      ),
+                      _alertBox(_error!),
                     ],
                     const SizedBox(height: 20),
                     FilledButton(
@@ -182,6 +200,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _alertBox(String message, {IconData icon = Icons.error_outline}) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: cs.error.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: cs.error),
+          const SizedBox(width: 8),
+          Expanded(child: Text(message)),
+        ],
       ),
     );
   }

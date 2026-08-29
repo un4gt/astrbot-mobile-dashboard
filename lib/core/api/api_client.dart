@@ -35,6 +35,40 @@ class EnvelopeInterceptorKeys {
   static const messageKey = 'envelope_message';
 }
 
+/// Ends the session when the server answers 401 outside /api/auth/login:
+/// clears the saved token (which makes the GoRouter redirect drop the user
+/// on /login) and flags `sessionExpiredProvider` so the login screen can say
+/// why. Mirrors the axios response interceptor in `dashboard/src/main.ts`.
+class _UnauthorizedInterceptor extends Interceptor {
+  _UnauthorizedInterceptor(this._ref);
+  final Ref _ref;
+
+  /// Dashboard screens fire several requests at once; only the first 401
+  /// should trigger the logout. Re-armed by any successful response, so the
+  /// next expiry (after a fresh login) is handled too.
+  bool _signaled = false;
+
+  @override
+  void onResponse(Response response, ResponseInterceptorHandler handler) {
+    _signaled = false;
+    handler.next(response);
+  }
+
+  @override
+  Future<void> onError(
+      DioException err, ErrorInterceptorHandler handler) async {
+    // Wrong credentials on the login endpoint also answer 401 -- that is a
+    // form error for LoginScreen, not a session expiry.
+    final isLogin = err.requestOptions.path.contains('/api/auth/login');
+    if (err.response?.statusCode == 401 && !isLogin && !_signaled) {
+      _signaled = true;
+      await _ref.read(tokenProvider.notifier).clear();
+      _ref.read(sessionExpiredProvider.notifier).mark();
+    }
+    handler.next(err);
+  }
+}
+
 /// Unwraps the AstrBot envelope so call-sites can use `response.data`
 /// directly as the inner payload. Throws ApiException on `status == 'error'`.
 ///
@@ -94,7 +128,8 @@ final apiClientProvider = Provider<Dio>((ref) {
   }
   dio.interceptors
     ..add(_AuthInterceptor(ref.read(secureStorageProvider)))
-    ..add(_EnvelopeInterceptor());
+    ..add(_EnvelopeInterceptor())
+    ..add(_UnauthorizedInterceptor(ref));
   ref.onDispose(dio.close);
   return dio;
 });

@@ -21,7 +21,8 @@
     "submit": "登录",
     "changeServer": "更换服务器 URL",
     "required": "必填",
-    "localDebug": "进入本地调试模式"
+    "localDebug": "进入本地调试模式",
+    "sessionExpired": "登录已过期，请重新登录"
   },
   "changePassword": {
     "title": "修改密码",
