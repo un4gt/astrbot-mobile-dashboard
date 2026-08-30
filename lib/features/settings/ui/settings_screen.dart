@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../core/i18n/app_localizations.dart';
 import '../../../shared/providers/app_providers.dart';
@@ -305,6 +306,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             subtitle: Text(context.trM('settings.localDebugSubtitle')),
             value: localDebug,
             onChanged: (v) => _toggleLocalDebug(context, ref, v),
+          ),
+          // App version footer -- comes from local PackageInfo, so it shows
+          // even with no server connection.
+          FutureBuilder<PackageInfo>(
+            future: PackageInfo.fromPlatform(),
+            builder: (context, snap) {
+              final info = snap.data;
+              if (info == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 16, bottom: 24),
+                child: Center(
+                  child: Text(
+                    context.trM('system.appVersion', params: {
+                      'version': info.version,
+                      'build': info.buildNumber.toString(),
+                    }),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

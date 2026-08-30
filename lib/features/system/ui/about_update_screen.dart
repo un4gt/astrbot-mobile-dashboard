@@ -85,6 +85,23 @@ class _AboutUpdateScreenState extends ConsumerState<AboutUpdateScreen> {
                   Text('AstrBot',
                       style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 8),
+                  // App version comes from local PackageInfo -- show it even
+                  // while the server version info is still loading or when
+                  // the server is unreachable.
+                  FutureBuilder<PackageInfo>(
+                    future: _packageInfo,
+                    builder: (_, snap) {
+                      final info = snap.data;
+                      if (info == null) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(context.trM('system.appVersion', params: {
+                          'version': info.version,
+                          'build': info.buildNumber.toString(),
+                        })),
+                      );
+                    },
+                  ),
                   version.when(
                     loading: () => const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
@@ -99,17 +116,6 @@ class _AboutUpdateScreenState extends ConsumerState<AboutUpdateScreen> {
                     data: (v) => Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        FutureBuilder<PackageInfo>(
-                          future: _packageInfo,
-                          builder: (_, snap) {
-                            final info = snap.data;
-                            if (info == null) return const SizedBox.shrink();
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Text(context.trM('system.appVersion', params: {'version': info.version, 'build': info.buildNumber.toString()})),
-                            );
-                          },
-                        ),
                         Text(context.trM('system.coreVersion',
                             params: {'v': v.version})),
                         Text(context.trM('system.dashboardVersion',
