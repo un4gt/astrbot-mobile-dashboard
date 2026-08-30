@@ -173,12 +173,6 @@ final updateServiceProvider = Provider<UpdateService>(
   ),
 );
 
-/// Whether the startup auto-check ran and found something; watched by the
-/// app shell to decide whether to show the update dialog.
-final startupUpdateProvider = FutureProvider<UpdateInfo?>((ref) async {
-  return ref.watch(updateServiceProvider).startupAutoCheck();
-});
-
 /// Reactive view of the auto-check preference so Settings toggles rebuild
 /// immediately and persist through the service.
 final autoCheckUpdateProvider = NotifierProvider<AutoCheckUpdateNotifier, bool>(

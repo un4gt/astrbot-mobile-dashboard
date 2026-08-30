@@ -34,6 +34,19 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- ota_update downloads the APK into files/ota_update/ and hands it to
+             the system installer via a content:// URI from this provider.
+             Without it the plugin crashes right after the download finishes
+             (FileProvider.getUriForFile finds no configured root). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.ota_update_provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/ota_update_filepaths" />
+        </provider>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

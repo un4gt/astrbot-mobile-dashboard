@@ -60,11 +60,18 @@ class _GoRouterRefreshNotifier extends ChangeNotifier {
   }
 }
 
+/// Key of the root navigator the shell route builds. Widgets that live
+/// OUTSIDE the Router (e.g. MaterialApp.builder wrappers like
+/// StartupUpdateGate) have no Navigator above them, so they must show
+/// dialogs through this key instead of their own context.
+final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
 final goRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _GoRouterRefreshNotifier(ref);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/dashboard',
     refreshListenable: refresh,
     debugLogDiagnostics: kDebugMode,

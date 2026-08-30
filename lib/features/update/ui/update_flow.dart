@@ -183,7 +183,12 @@ class _InstallDialogState extends State<_InstallDialog>
 
   void _startDownload() {
     if (!mounted) return;
-    _sub = OtaUpdate().execute(widget.asset.downloadUrl).listen(
+    _sub = OtaUpdate().execute(
+      widget.asset.downloadUrl,
+      // Keep the release asset name (astrbot-mobile-x.y.z.apk) so the file
+      // is recognizable in the installer and on disk.
+      destinationFilename: widget.asset.name,
+    ).listen(
       (event) {
         if (!mounted) return;
         switch (event.status) {
