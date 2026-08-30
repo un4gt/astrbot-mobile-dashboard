@@ -91,26 +91,29 @@ class _SessionRuleEditorScreenState
   }
 
   Future<void> _saveRuleKey(String key, dynamic value) async {
+    // Resolve the message before the async gap so no context crosses it.
+    final savedMsg = context.trM('session.savedKey', params: {'key': key});
     try {
       await ref
           .read(sessionServiceProvider)
           .updateRule(umo: _umo, ruleKey: key, ruleValue: value);
       setState(() => _rules[key] = value);
       ref.invalidate(sessionRulesProvider);
-      _snack('Saved $key.');
+      _snack(savedMsg);
     } on ApiException catch (e) {
       _snack(e.message, error: true);
     }
   }
 
   Future<void> _deleteRuleKey(String key) async {
+    final clearedMsg = context.trM('session.clearedKey', params: {'key': key});
     try {
       await ref
           .read(sessionServiceProvider)
           .deleteRule(umo: _umo, ruleKey: key);
       setState(() => _rules.remove(key));
       ref.invalidate(sessionRulesProvider);
-      _snack('Cleared $key.');
+      _snack(clearedMsg);
     } on ApiException catch (e) {
       _snack(e.message, error: true);
     }
@@ -290,9 +293,9 @@ class _ServiceSectionState extends State<_ServiceSection> {
         children: [
           TextField(
             controller: _nameCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Custom name',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.trM('session.serviceCustomName'),
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
           ),
@@ -300,9 +303,9 @@ class _ServiceSectionState extends State<_ServiceSection> {
           DropdownButtonFormField<String?>(
             initialValue: _personaId,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Persona override',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.trM('session.servicePersona'),
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
             items: [
@@ -367,13 +370,13 @@ class _ProviderSectionState extends State<_ProviderSection> {
       child: Column(
         children: [
           _providerDropdown(
-              'Chat completion', _chat, widget.chatProviders, (v) => setState(() => _chat = v)),
+              context.trM('session.providerChat'), _chat, widget.chatProviders, (v) => setState(() => _chat = v)),
           const SizedBox(height: 8),
           _providerDropdown(
-              'Speech to text', _stt, widget.sttProviders, (v) => setState(() => _stt = v)),
+              context.trM('session.providerStt'), _stt, widget.sttProviders, (v) => setState(() => _stt = v)),
           const SizedBox(height: 8),
           _providerDropdown(
-              'Text to speech', _tts, widget.ttsProviders, (v) => setState(() => _tts = v)),
+              context.trM('session.providerTts'), _tts, widget.ttsProviders, (v) => setState(() => _tts = v)),
         ],
       ),
     );
@@ -454,7 +457,7 @@ class _PluginSectionState extends State<_PluginSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Toggle each plugin: gray = follow config, green = force enable, red = force disable.',
+            context.trM('session.pluginHint'),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -626,10 +629,12 @@ class _KbSectionState extends State<_KbSection> {
               ],
             ),
           const SizedBox(height: 12),
-          Row(
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(context.trM('session.topK')),
-              const SizedBox(width: 8),
               SizedBox(
                 width: 80,
                 child: TextFormField(
@@ -645,7 +650,6 @@ class _KbSectionState extends State<_KbSection> {
                   },
                 ),
               ),
-              const Spacer(),
               Text(context.trM('session.rerank')),
               Switch(value: _rerank, onChanged: (v) => setState(() => _rerank = v)),
             ],
@@ -682,14 +686,18 @@ class _SectionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            // Wrap (not Row+Expanded): at large system text scales the clear
+            // and save buttons grow past the card width, which starved an
+            // Expanded title to zero and stacked it one character per line.
+            // Wrap lets the buttons flow to a second run instead.
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Icon(icon, size: 18, color: cs.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child:
-                      Text(title, style: Theme.of(context).textTheme.titleMedium),
-                ),
+                Text(title,
+                    style: Theme.of(context).textTheme.titleMedium),
                 if (onClear != null)
                   TextButton(
                     onPressed: onClear,

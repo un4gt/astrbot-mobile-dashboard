@@ -89,7 +89,7 @@ class SessionRulesScreen extends ConsumerWidget {
     final ok = await showConfirmDialog(
       context: context,
       title: context.trM('session.deleteTitle'),
-      message: 'All overrides for ${rule.umo} will be removed.',
+      message: context.trM('session.deleteMessage', params: {'umo': rule.umo}),
       destructive: true,
       confirmLabel: context.trM('common.delete'),
     );
@@ -105,7 +105,7 @@ class SessionRulesScreen extends ConsumerWidget {
     }
   }
 
-  String _ruleSummary(Map<String, dynamic> rules) {
+  String _ruleSummary(BuildContext context, Map<String, dynamic> rules) {
     final overrides = <String>[];
     if (rules.containsKey('session_service_config')) overrides.add('service');
     if (rules.containsKey('provider_perf_chat_completion')) overrides.add('chat');
@@ -113,7 +113,9 @@ class SessionRulesScreen extends ConsumerWidget {
     if (rules.containsKey('provider_perf_text_to_speech')) overrides.add('tts');
     if (rules.containsKey('session_plugin_config')) overrides.add('plugins');
     if (rules.containsKey('kb_config')) overrides.add('kb');
-    return overrides.isEmpty ? '(no overrides)' : overrides.join(' · ');
+    return overrides.isEmpty
+        ? context.trM('session.noOverrides')
+        : overrides.join(' · ');
   }
 
   @override
@@ -145,11 +147,11 @@ class SessionRulesScreen extends ConsumerWidget {
         ),
         data: (data) {
           if (data.rules.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
+                padding: const EdgeInsets.all(24),
                 child: Text(
-                  'No session-specific rules yet.\nTap "Add rule" to override settings for one UMO.',
+                  context.trM('session.noRules'),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -183,7 +185,7 @@ class SessionRulesScreen extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
                   ),
-                  subtitle: Text(_ruleSummary(r.rules)),
+                  subtitle: Text(_ruleSummary(context, r.rules)),
                   onTap: () => context.push('/more/session/edit', extra: {
                     'umo': r.umo,
                     'rules': r.rules,
