@@ -175,11 +175,17 @@ class AppTheme {
         ),
       ),
       // ----------------------------------------------------------- Buttons
+      // minimumSize width must stay finite: Size.fromHeight(44) has an
+      // infinite width, which pushes every button in an unbounded context
+      // (AlertDialog actions, Rows next to an Expanded) into invalid
+      // constraints -- the `_special` selector trigger then swallowed its
+      // whole row and the value preview stacked one character per line.
+      // Width 64 is the M3 default; height 44 is the intended touch target.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: cs.primary,
           foregroundColor: cs.onPrimary,
-          minimumSize: const Size.fromHeight(44),
+          minimumSize: const Size(64, 44),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           textStyle: const TextStyle(fontWeight: FontWeight.w600),
         ),
@@ -187,7 +193,7 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: cs.primary,
-          minimumSize: const Size.fromHeight(44),
+          minimumSize: const Size(64, 44),
           side: BorderSide(color: cs.outline),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
